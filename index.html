@@ -139,11 +139,43 @@
   .choice:active { transform:scale(.97); }
   .emoji-choice { font-size:44px; text-align:center; padding:16px; }
 
-  /* ===== 换装小人唱歌页 ===== */
+  /* ===== 换装娃娃唱歌页 ===== */
   #char-layer {
-    display:none; position:fixed; inset:0; z-index:98;
-    background:radial-gradient(circle at 50% 30%, #2b0a3d, #05050f 75%);
+    display:none; position:fixed; inset:0; z-index:98; overflow:hidden;
+    background:radial-gradient(circle at 50% 22%, #6b1f8f, #3a0f52 48%, #160425 80%);
   }
+  .spot { position:absolute; top:-12%; left:50%; width:75vw; height:135vh; pointer-events:none;
+    mix-blend-mode:screen; transform-origin:50% 0;
+    clip-path:polygon(42% 0,58% 0,100% 100%,0 100%); }
+  .spot.s1 { background:linear-gradient(rgba(255,110,199,.40), transparent 62%); animation:sweep1 6.5s ease-in-out infinite alternate; }
+  .spot.s2 { background:linear-gradient(rgba(124,158,255,.34), transparent 62%); animation:sweep2 9s ease-in-out infinite alternate; }
+  .spot.s3 { background:linear-gradient(rgba(255,224,102,.26), transparent 62%); animation:sweep3 7.5s ease-in-out infinite alternate; }
+  @keyframes sweep1 { from{transform:translateX(-50%) rotate(-20deg);} to{transform:translateX(-50%) rotate(12deg);} }
+  @keyframes sweep2 { from{transform:translateX(-50%) rotate(18deg);}  to{transform:translateX(-50%) rotate(-14deg);} }
+  @keyframes sweep3 { from{transform:translateX(-50%) rotate(-6deg);}  to{transform:translateX(-50%) rotate(22deg);} }
+
+  #fx-confetti i, #fx-bubbles i { display:block; }
+  .confetti { position:absolute; top:-24px; width:8px; height:13px; border-radius:2px;
+    animation:confettiFall linear infinite; opacity:.92; }
+  @keyframes confettiFall { to { transform:translateY(115vh) rotate(720deg); } }
+  .bubble { position:absolute; bottom:-50px; border-radius:50%;
+    border:1px solid rgba(255,255,255,.55);
+    background:radial-gradient(circle at 32% 30%, rgba(255,255,255,.35), rgba(255,255,255,.04) 62%);
+    animation:bubbleRise ease-in infinite; }
+  @keyframes bubbleRise {
+    0%{transform:translateY(0);opacity:0;} 10%{opacity:.85;}
+    90%{opacity:.6;} 100%{transform:translateY(-115vh);opacity:0;}
+  }
+
+  .doll-box { position:relative; animation:bounce .9s ease-in-out infinite;
+    filter:drop-shadow(0 0 22px rgba(255,110,199,.5)); }
+  #char-doll { display:none; width:min(70vw,330px); animation:blinkSquash 3.6s infinite; }
+  @keyframes blinkSquash { 0%,44%,52%,100%{transform:scaleY(1);} 48%{transform:scaleY(.88);} }
+  #char-mouth { display:none; position:absolute; left:50%; top:var(--mouth-top,41%);
+    width:14px; height:17px; margin-left:-7px; background:#6b4234; border-radius:50%;
+    animation:sing .45s ease-in-out infinite alternate; }
+  @keyframes sing { from{transform:scale(.55,.3);} to{transform:scale(1,1);} }
+  #char-fallback { display:none; font-size:110px; }
   .char-wrap {
     position:absolute; inset:0; display:flex; flex-direction:column;
     align-items:center; justify-content:center; gap:30px;
@@ -179,6 +211,54 @@
     text-shadow:0 0 12px #8ab4f8;
   }
   @keyframes pulse { 0%,100%{opacity:.55;} 50%{opacity:1;} }
+
+  /* ===== 常驻蛋岛背景 ===== */
+  #island-bg { position:fixed; left:50%; bottom:-3vh; transform:translateX(-50%);
+    width:min(92vw,540px); opacity:.5; z-index:0; pointer-events:none;
+    filter:drop-shadow(0 0 30px rgba(140,255,160,.18)); }
+  #app { position:relative; z-index:1; }
+
+  /* ===== 开屏动画 ===== */
+  #opening-layer { display:none; position:fixed; inset:0; z-index:100; }
+  #op-egg { position:absolute; width:min(40vw,190px); left:24%; bottom:16vh;
+    transform:translateX(-50%); cursor:pointer;
+    animation:eggFloat 2.6s ease-in-out infinite;
+    filter:drop-shadow(0 0 26px rgba(255,180,230,.4)); }
+  @keyframes eggFloat { 0%,100%{transform:translateX(-50%) translateY(0);} 50%{transform:translateX(-50%) translateY(-14px);} }
+  #op-baby-wrap { position:absolute; width:min(42vw,200px); left:24%; bottom:15vh;
+    transform:translateX(-50%); display:none; }
+  #op-baby { width:100%; display:block; }
+  #op-eyes { position:absolute; inset:0; pointer-events:none; }
+  #op-eyes i { position:absolute; width:8%; height:6%; background:#191410; border-radius:50%;
+    transition:opacity .5s; }
+  #op-eyes i:nth-child(1){ left:40.9%; top:33.9%; }
+  #op-eyes i:nth-child(2){ left:62.9%; top:33.0%; }
+  #op-eyes.open i { opacity:0; }
+  #op-baby-wrap.walking #op-baby { animation:walkBob .55s ease-in-out infinite; }
+  @keyframes walkBob { 0%,100%{transform:translateY(0) rotate(-2.5deg);} 50%{transform:translateY(-10px) rotate(2.5deg);} }
+  #op-baby-wrap.singing #op-baby { animation:bounce .8s ease-in-out infinite;
+    filter:drop-shadow(0 0 24px rgba(255,110,199,.6)); }
+  #op-mic { position:absolute; font-size:42px; left:-30%; top:34%; opacity:0;
+    transform:rotate(45deg); transition:left .8s ease, top .8s ease, opacity .4s, transform .8s; }
+  #op-mic.fly { left:0%; top:52%; opacity:1; transform:rotate(-18deg); }
+  .op-note { position:absolute; pointer-events:none; font-size:26px;
+    animation:opNoteUp 1.4s ease-out forwards; text-shadow:0 0 10px #ff6ec7; z-index:3; }
+  @keyframes opNoteUp { 0%{transform:translateY(0) scale(.6);opacity:0;} 20%{opacity:1;}
+    100%{transform:translateY(-90px) scale(1.15) rotate(12deg);opacity:0;} }
+  .op-ripple { position:absolute; width:18px; height:9px; border:2px solid rgba(150,225,255,.75);
+    border-radius:50%; pointer-events:none; animation:opRipple 1s ease-out forwards; z-index:2; }
+  @keyframes opRipple { from{transform:scale(.4);opacity:.9;} to{transform:scale(3.4);opacity:0;} }
+  #op-hint { position:absolute; left:0; right:0; bottom:6vh; text-align:center;
+    color:#ffd9ef; font-size:15px; letter-spacing:3px; cursor:pointer;
+    animation:pulse 1.6s infinite; text-shadow:0 0 12px #ff6ec7; z-index:4; }
+  #op-skip { position:absolute; top:calc(env(safe-area-inset-top) + 14px); right:16px; z-index:5;
+    background:rgba(255,255,255,.12); color:#ddd; border:1px solid rgba(255,255,255,.3);
+    padding:6px 14px; border-radius:16px; font-size:13px; }
+  #op-flash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; z-index:6; }
+  #op-black { position:absolute; inset:0; background:#000; opacity:0; transition:opacity .9s ease; pointer-events:none; z-index:7; }
+  #op-caption { position:absolute; left:0; right:0; top:14vh; text-align:center;
+    font-size:22px; letter-spacing:8px; color:#fff; opacity:0; transition:opacity .6s;
+    text-shadow:0 0 16px #8ab4f8; z-index:4; }
 </style>
 </head>
 <body>
@@ -194,18 +274,39 @@
 
 <!-- ===== 换装小人唱歌页 ===== -->
 <div id="char-layer">
+  <div class="spot s1"></div><div class="spot s2"></div><div class="spot s3"></div>
+  <div id="fx-confetti"></div>
+  <div id="fx-bubbles"></div>
   <div class="char-wrap">
     <div class="char-stage">
-      <div class="char-avatar">
-        <span class="char-egg">🥚</span>
-        <span class="char-outfit" id="char-outfit">🎀</span>
+      <div class="doll-box">
+        <img id="char-doll" alt="">
+        <div id="char-mouth"></div>
       </div>
+      <div id="char-fallback">🥚</div>
       <span class="note n1">♪</span>
       <span class="note n2">♫</span>
       <span class="note n3">♪</span>
     </div>
     <div class="char-caption">奇迹小🥚 演唱中…（点按可跳过）</div>
   </div>
+</div>
+
+<img id="island-bg" src="images/island.webp" alt="" onerror="this.style.display='none'">
+
+<!-- ===== 开屏动画 ===== -->
+<div id="opening-layer">
+  <div id="op-flash"></div>
+  <div id="op-caption"></div>
+  <img id="op-egg" src="images/egg.webp" alt="">
+  <div id="op-baby-wrap">
+    <img id="op-baby" src="images/baby.webp" alt="">
+    <div id="op-eyes"><i></i><i></i></div>
+    <span id="op-mic">🎤</span>
+  </div>
+  <div id="op-hint">轻触屏幕 · 破壳而出</div>
+  <button id="op-skip">跳过 ›</button>
+  <div id="op-black"></div>
 </div>
 
 <script>
@@ -293,9 +394,9 @@ s1: {
     text: "PART2的服装你选择...?",
     type: "outfit",
     choices: [
-      { text: "🪅", outfit: "🪅", next: "s3", effects: { beauty: 2 } },
-      { text: "🎀", outfit: "🎀", next: "s3", effects: { beauty: 2 } },
-      { text: "🍰", outfit: "🍰", next: "s3", effects: { beauty: 2 } },
+      { text: "🪅", outfit: "🪅", img: "images/doll-p1.webp", next: "s3", effects: { beauty: 2 } },
+      { text: "🎀", outfit: "🎀", img: "images/doll-p2.webp", next: "s3", effects: { beauty: 2 } },
+      { text: "🍰", outfit: "🍰", img: "images/doll-p3.webp", next: "s3", effects: { beauty: 2 } },
     ]
   },
   s3: {
@@ -329,11 +430,11 @@ s1: {
     text: "PART4的服装你选择...?",
     type: "outfit",
     choices: [
-      { text: "🍂", outfit: "🍂", next: "s5", effects: { beauty: 2 } },
-      { text: "🪼", outfit: "🪼", next: "s5", effects: { beauty: 2 } },
-      { text: "🪶", outfit: "🪶", next: "s5", effects: { beauty: 2 } },
-      { text: "♠️", outfit: "♠️", next: "s5", effects: { beauty: 2 } },
-      { text: "🤍", outfit: "🤍", next: "s5", effects: { beauty: 2 } },
+      { text: "🍂", outfit: "🍂", img: "images/doll-p4.webp", next: "s5", effects: { beauty: 2 } },
+      { text: "🪼", outfit: "🪼", img: "images/doll-p5.webp", next: "s5", effects: { beauty: 2 } },
+      { text: "🪶", outfit: "🪶", img: "images/doll-p6.webp", next: "s5", effects: { beauty: 2 } },
+      { text: "♠️", outfit: "♠️", img: "images/doll-p7.webp", next: "s5", effects: { beauty: 2 } },
+      { text: "🤍", outfit: "🤍", img: "images/doll-p8.webp", next: "s5", effects: { beauty: 2 } },
     ]
   },
  s5: {
@@ -433,7 +534,7 @@ function render(id) {
       btn.onclick = () => {
         applyEffects(c.effects);
         state.log[state.log.length-1].pick = c.text;
-        enterCharacter(c.outfit || c.text, c.next);
+        enterCharacter(c.img || null, c.next);
       };
       choicesEl.appendChild(btn);
     });
@@ -452,12 +553,50 @@ function render(id) {
 }
 
 /* ===== 换装小人唱歌页：停留后自动进入下一环节 ===== */
-function enterCharacter(outfit, next) {
-  const layer = document.getElementById("char-layer");
-  document.getElementById("char-outfit").textContent = outfit;
+function enterCharacter(img, next) {
+  const layer = document.getElementById("char-layer"),
+        doll = document.getElementById("char-doll"),
+        mouth = document.getElementById("char-mouth"),
+        fallback = document.getElementById("char-fallback");
+  if (img) {
+    doll.onerror = () => { doll.style.display = "none"; mouth.style.display = "none"; fallback.style.display = "block"; };
+    doll.src = img;
+    doll.style.display = "block";
+    mouth.style.display = "block";
+    fallback.style.display = "none";
+  } else {
+    doll.style.display = "none"; mouth.style.display = "none"; fallback.style.display = "block";
+  }
+  spawnFx();
   layer.style.display = "block";
   charTimer = setTimeout(() => exitCharacter(next), 3500);
   layer.onclick = () => { clearTimeout(charTimer); exitCharacter(next); };
+}
+
+function spawnFx() {
+  const conf = document.getElementById("fx-confetti"),
+        bub = document.getElementById("fx-bubbles");
+  conf.innerHTML = ""; bub.innerHTML = "";
+  const colors = ["#ff6ec7","#7c9eff","#ffe066","#8affc1","#c77dff","#ff9ecf"];
+  for (let i = 0; i < 18; i++) {
+    const el = document.createElement("i");
+    el.className = "confetti";
+    el.style.left = Math.random()*100 + "%";
+    el.style.background = colors[i % colors.length];
+    el.style.animationDuration = (2.6 + Math.random()*2.8) + "s";
+    el.style.animationDelay = (Math.random()*3) + "s";
+    conf.appendChild(el);
+  }
+  for (let i = 0; i < 12; i++) {
+    const el = document.createElement("i");
+    el.className = "bubble";
+    const s = 10 + Math.random()*30;
+    el.style.width = el.style.height = s + "px";
+    el.style.left = Math.random()*100 + "%";
+    el.style.animationDuration = (4 + Math.random()*3.5) + "s";
+    el.style.animationDelay = (Math.random()*4) + "s";
+    bub.appendChild(el);
+  }
 }
 
 function exitCharacter(next) {
@@ -664,16 +803,138 @@ const stageEl = document.getElementById("stage"),
       choicesEl = document.getElementById("choices"),
       statsEl = document.getElementById("stats");
 
+
+/* ===== 开屏动画 ===== */
+let AC = null;
+function blip(freq, dur = 0.22, vol = 0.1, type = "sine") {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + dur);
+    o.connect(g); g.connect(AC.destination);
+    o.start(); o.stop(AC.currentTime + dur);
+  } catch (e) {}
+}
+
+let opTimers = [];
+function later(fn, ms) { opTimers.push(setTimeout(fn, ms)); }
+function clearOp() { opTimers.forEach(clearTimeout); opTimers = []; }
+
+function startOpening(done) {
+  const layer = document.getElementById("opening-layer"),
+        egg = document.getElementById("op-egg"),
+        babyW = document.getElementById("op-baby-wrap"),
+        eyes = document.getElementById("op-eyes"),
+        mic = document.getElementById("op-mic"),
+        hint = document.getElementById("op-hint"),
+        caption = document.getElementById("op-caption"),
+        flash = document.getElementById("op-flash");
+  layer.style.display = "block";
+
+  function finish() {
+    clearOp();
+    document.getElementById("op-black").style.opacity = "1";
+    later(() => {
+      layer.style.display = "none";
+      localStorage.setItem("dandao_opening", "1");
+      done();
+    }, 950);
+  }
+  document.getElementById("op-skip").onclick = finish;
+
+  function hatch() {
+    egg.onclick = null; hint.onclick = null;
+    egg.style.animation = "none";
+    let shake = 0;
+    const shaker = setInterval(() => {
+      shake++;
+      egg.style.transform = `translateX(-50%) rotate(${(shake % 2 ? -1 : 1) * 7}deg)`;
+      if (shake > 7) {
+        clearInterval(shaker);
+        egg.style.transform = "translateX(-50%)";
+        flash.style.transition = "opacity .45s";
+        flash.style.opacity = "1";
+        blip(523, .15); blip(659, .2); blip(784, .3);
+        later(() => {
+          flash.style.opacity = "0";
+          egg.style.display = "none";
+          babyW.style.display = "block";
+          babyW.animate(
+            [{transform:"translateX(-50%) scale(.2)"},
+             {transform:"translateX(-50%) scale(1.08)"},
+             {transform:"translateX(-50%) scale(1)"}],
+            {duration:600, easing:"ease-out"});
+          caption.textContent = "破 壳 啦";
+          caption.style.opacity = "1";
+          hint.textContent = "";
+          later(() => { eyes.classList.add("open"); blip(880, .18); }, 750);
+          later(() => { caption.style.opacity = "0"; walk(); }, 1600);
+        }, 380);
+      }
+    }, 70);
+  }
+  egg.onclick = hatch;
+  hint.onclick = hatch;
+
+  function noteAt(xPct, bottomVh, sym) {
+    const n = document.createElement("span");
+    n.className = "op-note";
+    n.textContent = sym || "🎵";
+    n.style.left = `calc(${xPct}% - 12px)`;
+    n.style.bottom = bottomVh;
+    layer.appendChild(n);
+    setTimeout(() => n.remove(), 1500);
+  }
+
+  function walk() {
+    const steps = [24, 32, 40, 47, 50.5];
+    const notes = [523, 587, 659, 784, 880];
+    babyW.classList.add("walking");
+    steps.forEach((x, i) => {
+      later(() => {
+        babyW.style.left = x + "%";
+        blip(notes[i], .25, .11, "triangle");
+        noteAt(x, "14vh");
+        const r = document.createElement("span");
+        r.className = "op-ripple";
+        r.style.left = `calc(${x}% - 9px)`;
+        r.style.bottom = "13.5vh";
+        layer.appendChild(r);
+        setTimeout(() => r.remove(), 1100);
+      }, i * 620);
+    });
+    later(sing, steps.length * 620 + 500);
+  }
+
+  function sing() {
+    babyW.classList.remove("walking");
+    babyW.classList.add("singing");
+    mic.classList.add("fly");
+    blip(659, .3, .12); blip(880, .4, .12);
+    [0, 700, 1400].forEach(d => later(() => {
+      blip(1047, .25, .09);
+      noteAt(44 + Math.random() * 14, "36vh", "♪");
+    }, d));
+    later(finish, 2400);
+  }
+}
 startStarfield(document.getElementById("fx"));
 
-const saved = load();
-if (saved && saved.node !== "end") {
-  state = saved;
-  if (confirm("检测到上次的回忆，继续吗？")) render(state.node);
-  else { localStorage.removeItem("dandao2026"); render("t1"); }
-} else {
-  render("t1");
+function boot() {
+  const saved = load();
+  if (saved && saved.node !== "end") {
+    state = saved;
+    if (confirm("检测到上次的回忆，继续吗？")) render(state.node);
+    else { localStorage.removeItem("dandao2026"); render("t1"); }
+  } else {
+    render("t1");
+  }
 }
+
+if (localStorage.getItem("dandao_opening")) boot();
+else startOpening(boot);
 </script>
 </body>
 </html>
