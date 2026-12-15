@@ -8,7 +8,7 @@
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body {
     font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-    background:#1a1a2e; color:#f0f0f0;
+    background:#05050f; color:#f0f0f0;
     min-height:100vh; padding: env(safe-area-inset-top) 16px 40px;
   }
   #app { max-width:480px; margin:0 auto; }
@@ -121,15 +121,91 @@
     margin: 0 4px;
   }
 
+
+  /* ===== 游戏化美工 ===== */
+  #fx { position:fixed; inset:0; z-index:-1; }
+  #scene-img {
+    display:none; width:100%; max-height:42vh; object-fit:cover;
+    border-radius:14px; margin-bottom:14px; border:1px solid #3a3a5a;
+    box-shadow:0 6px 24px rgba(0,0,0,.5);
+  }
+  .scene-fade { animation: fadeIn .45s ease; }
+  @keyframes fadeIn { from {opacity:0; transform:translateY(12px);} to {opacity:1; transform:none;} }
+  .text {
+    background:rgba(0,0,0,.6); border:1px solid #3a3a5a; border-radius:14px;
+    padding:18px; box-shadow:0 4px 20px rgba(0,0,0,.4);
+  }
+  .choice { border-left:4px solid #ff6ec7; box-shadow:0 3px 0 #000; transition:transform .08s; }
+  .choice:active { transform:scale(.97); }
+  .emoji-choice { font-size:44px; text-align:center; padding:16px; }
+
+  /* ===== 换装小人唱歌页 ===== */
+  #char-layer {
+    display:none; position:fixed; inset:0; z-index:98;
+    background:radial-gradient(circle at 50% 30%, #2b0a3d, #05050f 75%);
+  }
+  .char-wrap {
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:30px;
+  }
+  .char-stage { position:relative; }
+  .char-avatar {
+    display:flex; flex-direction:column; align-items:center;
+    animation:bounce .9s ease-in-out infinite;
+    filter:drop-shadow(0 0 20px rgba(255,110,199,.55));
+  }
+  .char-egg { font-size:64px; }
+  .char-outfit { font-size:120px; margin-top:-6px; }
+  @keyframes bounce {
+    0%,100% { transform:translateY(0) rotate(-2deg); }
+    50%     { transform:translateY(-18px) rotate(2deg); }
+  }
+  .note {
+    position:absolute; font-size:28px; color:#ff9ecf; opacity:0;
+    animation:floatUp 2.4s ease-in infinite;
+    text-shadow:0 0 10px #ff6ec7;
+  }
+  .note.n1 { left:8%;  top:20%; animation-delay:0s; }
+  .note.n2 { left:78%; top:30%; animation-delay:.8s; }
+  .note.n3 { left:45%; top:5%;  animation-delay:1.6s; }
+  @keyframes floatUp {
+    0%   { transform:translateY(0); opacity:0; }
+    15%  { opacity:1; }
+    100% { transform:translateY(-150px); opacity:0; }
+  }
+  .char-caption {
+    color:#fff; font-size:16px; letter-spacing:3px;
+    animation:pulse 1.2s ease-in-out infinite;
+    text-shadow:0 0 12px #8ab4f8;
+  }
+  @keyframes pulse { 0%,100%{opacity:.55;} 50%{opacity:1;} }
 </style>
 </head>
 <body>
+<canvas id="fx"></canvas>
 <div id="app">
   <div class="bar" id="stats"></div>
   <div class="stage-tag" id="stage"></div>
   <div class="title" id="title"></div>
+  <img id="scene-img" alt="" onerror="this.style.display='none'">
   <div class="text" id="text"></div>
   <div id="choices"></div>
+</div>
+
+<!-- ===== 换装小人唱歌页 ===== -->
+<div id="char-layer">
+  <div class="char-wrap">
+    <div class="char-stage">
+      <div class="char-avatar">
+        <span class="char-egg">🥚</span>
+        <span class="char-outfit" id="char-outfit">🎀</span>
+      </div>
+      <span class="note n1">♪</span>
+      <span class="note n2">♫</span>
+      <span class="note n3">♪</span>
+    </div>
+    <div class="char-caption">奇迹小🥚 演唱中…（点按可跳过）</div>
+  </div>
 </div>
 
 <script>
@@ -215,10 +291,11 @@ s1: {
   l1: {
     stage: "Talking", title: "奇迹小🥚",
     text: "PART2的服装你选择...?",
+    type: "outfit",
     choices: [
-      { text: "🪅", next: "s3", effects: { beauty: 2 } },
-      { text: "🎀", next: "s3", effects: { beauty: 2 } },
-      { text: "🍰", next: "s3", effects: { beauty: 2 } },
+      { text: "🪅", outfit: "🪅", next: "s3", effects: { beauty: 2 } },
+      { text: "🎀", outfit: "🎀", next: "s3", effects: { beauty: 2 } },
+      { text: "🍰", outfit: "🍰", next: "s3", effects: { beauty: 2 } },
     ]
   },
   s3: {
@@ -250,12 +327,13 @@ s1: {
  l2: {
     stage: "Talking", title: "🥚岛上新",
     text: "PART4的服装你选择...?",
+    type: "outfit",
     choices: [
-      { text: "🍂", next: "s5", effects: { beauty: 2 } },
-      { text: "🪼", next: "s5", effects: { beauty: 2 } },
-      { text: "🪶", next: "s5", effects: { beauty: 2 } },
-      { text: "♠️", next: "s5", effects: { beauty: 2 } },
-      { text: "🤍", next: "s5", effects: { beauty: 2 } },
+      { text: "🍂", outfit: "🍂", next: "s5", effects: { beauty: 2 } },
+      { text: "🪼", outfit: "🪼", next: "s5", effects: { beauty: 2 } },
+      { text: "🪶", outfit: "🪶", next: "s5", effects: { beauty: 2 } },
+      { text: "♠️", outfit: "♠️", next: "s5", effects: { beauty: 2 } },
+      { text: "🤍", outfit: "🤍", next: "s5", effects: { beauty: 2 } },
     ]
   },
  s5: {
@@ -306,19 +384,59 @@ function applyEffects(e) {
   if (e.memories) state.memories.push(...e.memories);
 }
 
+let typeTimer = null, charTimer = null;
+
+function typeText(str) {
+  clearInterval(typeTimer);
+  textEl.textContent = "";
+  let i = 0;
+  typeTimer = setInterval(() => {
+    textEl.textContent = str.slice(0, ++i);
+    if (i >= str.length) clearInterval(typeTimer);
+  }, 25);
+}
+
 function render(id) {
   const n = NODES[id];
   if (!n) return renderEnd();
   state.node = id;
   state.log.push({ stage: n.stage, title: n.title, pick: "" });
   save();
+
+  const app = document.getElementById("app");
+  app.classList.remove("scene-fade");
+  void app.offsetWidth;
+  app.classList.add("scene-fade");
+
   stageEl.textContent = n.stage;
   titleEl.textContent = n.title;
-  textEl.textContent = n.text;
+  typeText(n.text);
+
+  const sceneImg = document.getElementById("scene-img");
+  if (n.img) { sceneImg.src = n.img; sceneImg.style.display = "block"; }
+  else sceneImg.style.display = "none";
+
   choicesEl.innerHTML = "";
 
   if (n.isFillNode) {
     renderFillSection();
+    renderStats();
+    return;
+  }
+
+  // 换装节点：emoji 大按钮 → 进唱歌页
+  if (n.type === "outfit") {
+    n.choices.forEach(c => {
+      const btn = document.createElement("button");
+      btn.className = "choice emoji-choice";
+      btn.textContent = c.outfit || c.text;
+      btn.onclick = () => {
+        applyEffects(c.effects);
+        state.log[state.log.length-1].pick = c.text;
+        enterCharacter(c.outfit || c.text, c.next);
+      };
+      choicesEl.appendChild(btn);
+    });
     renderStats();
     return;
   }
@@ -331,6 +449,56 @@ function render(id) {
     choicesEl.appendChild(btn);
   });
   renderStats();
+}
+
+/* ===== 换装小人唱歌页：停留后自动进入下一环节 ===== */
+function enterCharacter(outfit, next) {
+  const layer = document.getElementById("char-layer");
+  document.getElementById("char-outfit").textContent = outfit;
+  layer.style.display = "block";
+  charTimer = setTimeout(() => exitCharacter(next), 3500);
+  layer.onclick = () => { clearTimeout(charTimer); exitCharacter(next); };
+}
+
+function exitCharacter(next) {
+  const layer = document.getElementById("char-layer");
+  layer.onclick = null;
+  layer.style.display = "none";
+  render(next);
+}
+
+/* ===== 全局星海背景 ===== */
+let fxAnim = null;
+function startStarfield(canvas) {
+  const ctx = canvas.getContext("2d");
+  canvas.width = innerWidth; canvas.height = innerHeight;
+  const colors = ["#7c9eff", "#ff6ec7", "#ffe066", "#8affc1"];
+  const sticks = Array.from({length: 90}, () => ({
+    x: Math.random() * canvas.width,
+    y: canvas.height * 0.35 + Math.random() * canvas.height * 0.65,
+    len: 16 + Math.random() * 22,
+    phase: Math.random() * Math.PI * 2,
+    speed: 0.02 + Math.random() * 0.03,
+    color: colors[Math.random() * colors.length | 0]
+  }));
+  (function draw() {
+    ctx.fillStyle = "rgba(5,5,15,.3)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    sticks.forEach(s => {
+      s.phase += s.speed;
+      const sway = Math.sin(s.phase) * 8;
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = 4;
+      ctx.lineCap = "round";
+      ctx.shadowColor = s.color;
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.moveTo(s.x, s.y);
+      ctx.lineTo(s.x + sway, s.y - s.len);
+      ctx.stroke();
+    });
+    fxAnim = requestAnimationFrame(draw);
+  })();
 }
 
 function renderFillSection() {
@@ -466,13 +634,13 @@ function renderEnd() {
     </div>
   `;
 
-  document.body.innerHTML = `
-    <div id="app">
+  document.getElementById("app").innerHTML = `
+    <div>
       <div class="stage-tag">蛋岛纪念册 · 2026</div>
       <div class="title">观演纪念票根</div>
       <div style="font-size:14px;color:#8ab4f8;margin-bottom:8px;">${rankTag}</div>
       ${scoreCardsHtml}
-      <div class="text">${epilogue}\n\n${state.memories.map(m => "✦ " + m).join("\n")}\n\n${state.log.map(l => "▸ " + l.stage + "｜" + l.title).join("\n")}</div>
+      <div class="text">${epilogue}\n\n${state.memories.map(m => "✦ " + m).join("\n")}</div>
       ${concertCountHtml}
       <button class="choice" onclick="restart()">重新体验一次</button>
     </div>`;
@@ -495,6 +663,8 @@ const stageEl = document.getElementById("stage"),
       textEl = document.getElementById("text"),
       choicesEl = document.getElementById("choices"),
       statsEl = document.getElementById("stats");
+
+startStarfield(document.getElementById("fx"));
 
 const saved = load();
 if (saved && saved.node !== "end") {
