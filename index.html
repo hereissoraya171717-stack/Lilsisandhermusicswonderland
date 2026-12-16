@@ -206,6 +206,88 @@
     text-shadow:0 0 12px #8ab4f8;
   }
   @keyframes pulse { 0%,100%{opacity:.55;} 50%{opacity:1;} }
+.doll-animation {
+  display: none;
+  width: min(82vw, 360px);
+  height: auto;
+  object-fit: contain;
+  background: transparent;
+  filter: drop-shadow(0 0 20px rgba(255, 110, 199, .5));
+}
+
+#emoji-doll {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.rank-title {
+  margin: 12px 0 20px;
+  text-align: center;
+  font-size: clamp(26px, 8vw, 38px);
+  line-height: 1.3;
+  font-weight: 900;
+  color: #ffd6f1;
+  text-shadow:
+    0 0 8px rgba(255, 110, 199, .9),
+    0 0 22px rgba(255, 110, 199, .55);
+}
+#ticket-card {
+  margin: 16px 0;
+  padding: 24px 18px;
+  border: 2px solid rgba(255, 110, 199, .75);
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255,110,199,.22), transparent 55%),
+    linear-gradient(145deg, #21142f, #101329 70%);
+  box-shadow: 0 0 28px rgba(255, 110, 199, .25);
+}
+
+.ticket-heading {
+  text-align: center;
+  color: #c8d9ff;
+  font-size: 13px;
+  letter-spacing: 4px;
+  margin-bottom: 8px;
+}
+
+.ticket-title {
+  text-align: center;
+  font-size: 24px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.rank-title {
+  margin: 14px 0 20px;
+  text-align: center;
+  font-size: clamp(28px, 8vw, 40px);
+  line-height: 1.3;
+  font-weight: 900;
+  color: #ffe4f4;
+  text-shadow:
+    0 0 8px rgba(255, 110, 199, .95),
+    0 0 24px rgba(255, 110, 199, .65);
+}
+
+.ticket-epilogue {
+  text-align: center;
+  line-height: 1.8;
+  margin: 16px 0;
+}
+
+.save-ticket {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+  padding: 14px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #ff6ec7, #8ab4f8);
+  color: #160d24;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
 </style>
 </head>
 <body>
@@ -231,9 +313,16 @@
   <div class="char-wrap">
     <div class="char-stage">
       <div class="char-avatar">
-        <span class="char-egg">🥚</span>
-        <span class="char-outfit" id="char-outfit">🎀</span>
-      </div>
+  <video id="cake-video" class="doll-animation"
+         muted playsinline loop>
+    <source src="./透明视频 WebM 5s 720(备用).webm" type="video/webm">
+  </video>
+
+  <div id="emoji-doll">
+    <span class="char-egg">🥚</span>
+    <span class="char-outfit" id="char-outfit">🎀</span>
+  </div>
+</div>
       <span class="note n1">♪</span>
       <span class="note n2">♫</span>
       <span class="note n3">♪</span>
@@ -242,6 +331,7 @@
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
 /* ===== 状态 ===== */
 let state = { luck: 0, mood: 0, stability: 0, beauty: 0, memories: [], node: "t1", log: [], concertCount: null};
@@ -487,6 +577,19 @@ function render(id) {
 
 /* ===== 换装小人唱歌页：停留后自动进入下一环节 ===== */
 function enterCharacter(outfit, next) {
+const cakeVideo = document.getElementById("cake-video");
+const emojiDoll = document.getElementById("emoji-doll");
+const useCakeVideo = outfit === "🍰";
+
+cakeVideo.style.display = useCakeVideo ? "block" : "none";
+emojiDoll.style.display = useCakeVideo ? "none" : "flex";
+
+if (useCakeVideo) {
+  cakeVideo.currentTime = 0;
+  cakeVideo.play().catch(() => {});
+} else {
+  cakeVideo.pause();
+}
   const layer = document.getElementById("char-layer");
   document.getElementById("char-outfit").textContent = outfit;
   layer.style.display = "block";
@@ -495,6 +598,7 @@ function enterCharacter(outfit, next) {
 }
 
 function exitCharacter(next) {
+document.getElementById("cake-video").pause();
   const layer = document.getElementById("char-layer");
   layer.onclick = null;
   layer.style.display = "none";
@@ -505,7 +609,14 @@ function exitCharacter(next) {
 let fxAnim = null;
 function startStarfield(canvas) {
   const ctx = canvas.getContext("2d");
-  canvas.width = innerWidth; canvas.height = innerHeight;
+  function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
+
   const colors = ["#7c9eff", "#ff6ec7", "#ffe066", "#8affc1"];
   const sticks = Array.from({length: 90}, () => ({
     x: Math.random() * canvas.width,
@@ -669,15 +780,67 @@ function renderEnd() {
   `;
 
   document.getElementById("app").innerHTML = `
-    <div>
-      <div class="stage-tag">蛋岛纪念册 · 2026</div>
-      <div class="title">观演纪念票根</div>
-      <div style="font-size:14px;color:#8ab4f8;margin-bottom:8px;">${rankTag}</div>
-      ${scoreCardsHtml}
-      <div class="text">${epilogue}\n\n${state.memories.map(m => "✦ " + m).join("\n")}</div>
-      ${concertCountHtml}
-      <button class="choice" onclick="restart()">重新体验一次</button>
-    </div>`;
+  <div id="ticket-card">
+    <div class="ticket-heading">蛋岛纪念册 · 2026</div>
+    <div class="ticket-title">观演纪念票根</div>
+
+    <div class="rank-title">${rankTag}</div>
+
+    ${scoreCardsHtml}
+
+    <div class="ticket-epilogue">
+      ${epilogue}
+    </div>
+
+    ${concertCountHtml}
+
+    <div class="text">
+      ${state.memories.map(m => "✦ " + m).join("<br>")}
+    </div>
+  </div>
+
+  <button class="save-ticket" id="save-ticket-btn">
+    保存我的纪念票根图片
+  </button>
+
+  <button class="choice" onclick="restart()">
+    重新体验一次
+  </button>
+`;
+
+document.getElementById("save-ticket-btn").addEventListener("click", saveTicketImage);
+}
+
+async function saveTicketImage() {
+  const card = document.getElementById("ticket-card");
+  const button = document.getElementById("save-ticket-btn");
+
+  if (!window.html2canvas) {
+    alert("图片保存组件尚未加载，请检查网络后刷新页面。");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "正在生成票根…";
+
+  try {
+    const canvas = await html2canvas(card, {
+      backgroundColor: "#151126",
+      scale: 2,
+      useCORS: true
+    });
+
+    const link = document.createElement("a");
+    link.download = "我的蛋岛纪念票根.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  } catch (error) {
+    console.error("票根图片生成失败：", error);
+    alert("生成图片失败，请稍后重试。");
+  } finally {
+    button.disabled = false;
+    button.textContent = "保存我的纪念票根图片";
+  }
 }
 
 function restart() {
