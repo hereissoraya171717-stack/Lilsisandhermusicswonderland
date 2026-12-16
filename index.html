@@ -288,6 +288,30 @@
   font-weight: 800;
   cursor: pointer;
 }
+
+@font-face {
+  font-family: "PFHuTu";
+  src: url("./pf-hutu.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "CEFCJKMono";
+  src: url("./cef-cjk-mono.ttf") format("truetype");
+  font-display: swap;
+}
+
+/* NODES 中每条剧情 text 使用 PF 频凡胡涂体 */
+#text {
+  font-family: "PFHuTu", sans-serif;
+}
+
+/* 票根区域使用 CEFFonts */
+#ticket-card,
+#ticket-card * {
+  font-family: "CEFCJKMono", sans-serif;
+}
+
 </style>
 </head>
 <body>
