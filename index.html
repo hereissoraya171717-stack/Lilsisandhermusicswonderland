@@ -312,6 +312,103 @@
   font-family: "CEFCJKMono", sans-serif;
 }
 
+/* 结局票根页面 */
+#ticket-card {
+  color: #fff;
+  text-align: center;
+}
+
+.ticket-heading {
+  margin: 8px 0 2px;
+  font-size: 14px;
+  letter-spacing: 2px;
+}
+
+.ticket-title {
+  margin: 0 0 12px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.personality-label {
+  margin: 8px 0;
+  font-size: 14px;
+  text-align: center;
+}
+
+.personality-image {
+  display: block;
+  width: min(56vw, 220px);
+  height: 190px;
+  margin: 0 auto 8px;
+  object-fit: contain;
+}
+
+/* 用 PNG 做票根底图 */
+.memory-ticket {
+  position: relative;
+  width: min(100%, 440px);
+  min-height: 290px;
+  margin: 24px auto 18px;
+  padding: 54px 34px 38px;
+  box-sizing: border-box;
+  color: #31144e;
+  background: url("./ticket-base.png") center / 100% 100% no-repeat;
+  opacity: 0;
+  transform: translateY(70px);
+}
+
+.memory-ticket.ticket-enter {
+  animation: ticket-rise .9s cubic-bezier(.2,.8,.25,1) forwards;
+}
+
+@keyframes ticket-rise {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.memory-heading {
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+
+.memory-copy {
+  text-align: left;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.memory-copy::after {
+  content: "▋";
+  display: inline-block;
+  margin-left: 2px;
+  animation: cursor-blink .8s steps(1) infinite;
+}
+
+.memory-copy.done::after {
+  content: "";
+}
+
+@keyframes cursor-blink {
+  50% { opacity: 0; }
+}
+
+.ticket-stats {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin: 12px 0;
+  font-size: 14px;
+}
+
+.personality-title,
+.personality-epilogue {
+  font-family: "PFHuTu", sans-serif;
+}
+
 </style>
 </head>
 <body>
@@ -376,32 +473,32 @@ t1: {
     stage: "抢票", title: "现在是12：22分，开票前一分钟",
     text: "手机充到 100%，坐在路由器旁边，手心微微出汗。倒计时 00:00:59。",
     choices: [
-      { text: "1880内场前排，我准备好了", next: "e1", effects: { luck: 2 } },
-      { text: "比起内场后排，还是1580前排舒适~", next: "e1", effects: { stability: 1 } },
-      { text: "舞美和岛主我都要，1280明智之选", next: "e1", effects: { stability: 1 } },
-      { text: "当然980，享受音乐和纯粹的舞美", next: "e1", effects: { stability: 1 } },
-      { text: "大屏最佳视角，680拿下", next: "e1", effects: { stability: 1 } },
-      { text: "只想听音乐，380我来了", next: "e1", effects: { mood: 1 } },
-      { text: "手搓党有哪个抢哪个", next: "e1", effects: { mood: 1 } },
+      { text: "1880内场前排，我准备好了", next: "e1", effects: { luck: 3 } },
+      { text: "比起内场后排，还是1580前排舒适~", next: "e1", effects: { luck: 2, stability: 1 } },
+      { text: "舞美和岛主我都要，1280明智之选", next: "e1", effects: { luck: 1, stability: 2 } },
+      { text: "当然980，享受音乐和纯粹的舞美", next: "e1", effects: { stability: 3 } },
+      { text: "大屏最佳视角，680拿下", next: "e1", effects: { mood: 1, stability: 2 } },
+      { text: "只想听音乐，380我来了", next: "e1", effects: { mood: 2, stability: 1 } },
+      { text: "手搓党有哪个抢哪个", next: "e1", effects: { mood: 3 } },
     ]
   },
   e1: {
     stage: "入场", title: "登岛当天",
     text: "隔着回忆慢慢试探接近，你选择",
     choices: [
-      { text: "准备了丰厚的物料，应援点互换", next: "e2", effects: { mood: 2, memories: ["成就：赠人物料，手留茉莉"] } },
+      { text: "准备了丰厚的物料，应援点互换", next: "e2", effects: { mood: 2, stability: 2, memories: ["成就：赠人物料，手留茉莉"] } },
       { text: "当然要cos🥚的造型！", next: "s1", effects: { beauty: 2, mood: 2, memories: ["成就：随机掉落集邮合照"] } },
       { text: "睡到自然醒，直奔场馆", next: "s1", effects: { mood: 1, memories: ["成就：演唱会，当然是松弛最重要"] } },
-      { text: "发帖求助，场馆镜头支架查的严不严啊", next: "e3", effects: { luck: 3, memories: ["成就：神图有了"] } },
+      { text: "发帖求助，场馆镜头支架查的严不严啊", next: "e3", effects: { mood: 2, luck: 3, memories: ["成就：神图有了"] } },
     ]
   },
 e2: {
     stage: "应援点物料互换", title: "你是蛋岛最好的厨子",
     text: "老师，我有物料！",
     choices: [
-      { text: "有条不紊地约了互换", next: "s1", effects: { stability: 2 } },
+      { text: "有条不紊地约了互换", next: "s1", effects: { beauty: 2, stability: 2 } },
       { text: "菩萨在世，全部伸手", next: "s1", effects: { beauty: 2, mood: 2 } },
-      { text: "我是i人，随缘了", next: "s1", effects: { luck: 1 } },
+      { text: "我是i人，随缘了", next: "s1", effects: { beauty: 2, luck: 3 } },
     ]
   },
 e3: {
@@ -409,8 +506,8 @@ e3: {
     text: "哪个安检口松一点啊",
     choices: [
       { text: "暗格包在手，没在怕的", next: "s1", effects: { stability: 2 } },
-      { text: "好结局：安检超松，轻松通过", next: "s1", effects: { beauty: 2, luck: 2 } },
-      { text: "虽然换了三次安检口，但是总算过来了", next: "s1", effects: { luck: 1 } },
+      { text: "好结局：安检超松，轻松通过", next: "s1", effects: { luck: 2 } },
+      { text: "虽然换了三次安检口，但是总算过来了", next: "s1", effects: { mood: 1, luck: 1 } },
     ]
   },
 s1: {
@@ -418,22 +515,22 @@ s1: {
     text: "“初见你的小山坡”",
     choices: [
       { text: "必拍打卡照", next: "s2", effects: { beauty: 2, mood: 2 } },
-      { text: "开始和邻座聊天", next: "s2", effects: { mood: 2 } },
-      { text: "组装机器准备出图", next: "s2", effects: { mood: 2  } },
+      { text: "开始和邻座聊天", next: "s2", effects: { mood: 4 } },
+      { text: "组装机器准备出图", next: "s2", effects: { stability: 2, mood: 2  } },
     ]
   },
   s2: {
     stage: "她是她", title: "“单依纯，上班！”",
     text: "“全场尖叫，前奏响起的那一刻，你突然有点想落泪”",
     choices: [
-      { text: "有一种世界，景色俨然那么美", next: "l1", effects: { mood: 2, memories: ["Part1：看不见的七彩光"] } },
-      { text: "赛博珠玉深得我心", next: "l1", effects: { mood: 2, memories: ["Part1：她是她——"] } },
-      { text: "为她爱上这淬火的声音", next: "l1", effects: { mood: 2, memories: ["Part1：有恨生长，就有爱流亡"] } },
-      { text: "牵起最初的自己", next: "l1", effects: { mood: 2, memories: ["Part1：多少的光阴"] } },
-      { text: "我情愿，才敢于", next: "l1", effects: { mood: 2, memories: ["Part1：引爆了安静"] } },
-      { text: "为她不争气地流眼泪", next: "l1", effects: { mood: 2, memories: ["Part1：好想谈恋爱——"] } },
-      { text: "妈妈说拥有爱当然就很好", next: "l1", effects: { mood: 2, memories: ["Part1：在吗李姐"] } },
-      { text: "区区三万天，试试又能怎", next: "l1", effects: { mood: 2, memories: ["Part1：这是艺术"] } },
+      { text: "有一种世界，景色俨然那么美", next: "l1", effects: { mood: 4, memories: ["Part1：看不见的七彩光"] } },
+      { text: "赛博珠玉深得我心", next: "l1", effects: { mood: 4, memories: ["Part1：她是她——"] } },
+      { text: "为她爱上这淬火的声音", next: "l1", effects: { mood: 4, memories: ["Part1：有恨生长，就有爱流亡"] } },
+      { text: "牵起最初的自己", next: "l1", effects: { stability: 2, mood: 2, memories: ["Part1：多少的光阴"] } },
+      { text: "我情愿，才敢于", next: "l1", effects: { luck: 2, mood: 2, memories: ["Part1：引爆了安静"] } },
+      { text: "为她不争气地流眼泪", next: "l1", effects: { beauty: 2, mood: 2, memories: ["Part1：好想谈恋爱——"] } },
+      { text: "妈妈说拥有爱当然就很好", next: "l1", effects: { luck: 2, mood: 2, memories: ["Part1：在吗李姐"] } },
+      { text: "区区三万天，试试又能怎", next: "l1", effects: { luck: 2, mood: 2, memories: ["Part1：这是艺术"] } },
     ]
   },
   l1: {
@@ -441,35 +538,35 @@ s1: {
     text: "PART2的服装你选择...?",
     type: "outfit",
     choices: [
-      { text: "🪅", outfit: "🪅", next: "s3", effects: { beauty: 2 } },
-      { text: "🎀", outfit: "🎀", next: "s3", effects: { beauty: 2 } },
-      { text: "🍰", outfit: "🍰", next: "s3", effects: { beauty: 2 } },
+      { text: "🪅", outfit: "🪅", next: "s3", effects: { stability: 1, beauty: 2 } },
+      { text: "🎀", outfit: "🎀", next: "s3", effects: { luck: 1, beauty: 2 } },
+      { text: "🍰", outfit: "🍰", next: "s3", effects: { mood: 1, beauty: 2 } },
     ]
   },
   s3: {
     stage: "明媚", title: "我管不住自己不期待",
     text: "泡泡漫天飞舞的时候",
     choices: [
-      { text: "然后花就开到一样多", next: "s4", effects: { mood: 2, memories: ["Part2：向日葵朝着🥚"] } },
-      { text: "这音乐太动听~", next: "s4", effects: { mood: 2, memories: ["Part2：没有什么更好的"] } },
-      { text: "惊天又动地地想到爱", next: "s4", effects: { mood: 2, memories: ["Part2：🥚去哪边~~~"] } },
-      { text: "遇见你满是新意", next: "s4", effects: { mood: 2, memories: ["Part2：Embraced by love"] } },
-      { text: "每一笔都是她的名字", next: "s4", effects: { mood: 2, memories: ["Part2：续写余生的诗"] } },
-      { text: "争吵时我都不会走", next: "s4", effects: { mood: 2, memories: ["Part2：我不会放开你的手"] } },
-      { text: "答应你会复习幸福程序", next: "s4", effects: { mood: 2, memories: ["Part2：飘零在风里的纤维"] } },
-      { text: "等待在世界的另一边", next: "s4", effects: { mood: 2, memories: ["Part2：天空不再涂上灰的脸"] } },
+      { text: "然后花就开到一样多", next: "s4", effects: { luck: 2, mood: 2, memories: ["Part2：向日葵朝着🥚"] } },
+      { text: "这音乐太动听~", next: "s4", effects: { mood: 4, memories: ["Part2：没有什么更好的"] } },
+      { text: "惊天又动地地想到爱", next: "s4", effects: { luck: 2, mood: 2, memories: ["Part2：🥚去哪边~~~"] } },
+      { text: "遇见你满是新意", next: "s4", effects: { luck: 2, mood: 2, memories: ["Part2：Embraced by love"] } },
+      { text: "每一笔都是她的名字", next: "s4", effects: { mood: 4, memories: ["Part2：续写余生的诗"] } },
+      { text: "争吵时我都不会走", next: "s4", effects: { stability: 2, mood: 2, memories: ["Part2：我不会放开你的手"] } },
+      { text: "答应你会复习幸福程序", next: "s4", effects: { mood: 4, memories: ["Part2：飘零在风里的纤维"] } },
+      { text: "等待在世界的另一边", next: "s4", effects: { stability: 2, mood: 2, memories: ["Part2：天空不再涂上灰的脸"] } },
     ]
   },
  s4: {
     stage: "🥵", title: "这真是我妈妈",
     text: "红衣diva来袭",
     choices: [
-      { text: "没寐美玫眉", next: "l2", effects: { mood: 2, memories: ["Part3：百转千回怪陶醉"] } },
-      { text: "So show me yourself baby", next: "l2", effects: { mood: 2, memories: ["Part3：Just love 🥚 tender"] } },
+      { text: "没寐美玫眉", next: "l2", effects: { beauty: 2, mood: 2, memories: ["Part3：百转千回怪陶醉"] } },
+      { text: "So show me yourself baby", next: "l2", effects: { stability: 2, mood: 2, memories: ["Part3：Just love 🥚 tender"] } },
       { text: "我~一个人跳舞", next: "l2", effects: { mood: 2, beauty: 2, memories: ["Part3：Dancebreak"] } },
       { text: "不要问我从哪里来", next: "l2", effects: { mood: 2, beauty: 2, memories: ["Part3：空灵吟唱（无尖叫纯享版）"] } },
-      { text: "也许你是我哄我的谎", next: "l2", effects: { mood: 2, memories: ["Part3：比等待更勇敢——"] } },
-      { text: "手有花香，就有邂逅", next: "l2", effects: { mood: 2, memories: ["Part3：还你一把茉莉"] } },
+      { text: "也许你是我哄我的谎", next: "l2", effects: { mood: 4, memories: ["Part3：比等待更勇敢——"] } },
+      { text: "手有花香，就有邂逅", next: "l2", effects: { stability: 2, mood: 2, memories: ["Part3：还你一把茉莉"] } },
     ]
   },
  l2: {
@@ -477,22 +574,22 @@ s1: {
     text: "PART4的服装你选择...?",
     type: "outfit",
     choices: [
-      { text: "🍂", outfit: "🍂", next: "s5", effects: { beauty: 2 } },
-      { text: "🪼", outfit: "🪼", next: "s5", effects: { beauty: 2 } },
-      { text: "🪶", outfit: "🪶", next: "s5", effects: { beauty: 2 } },
-      { text: "♠️", outfit: "♠️", next: "s5", effects: { beauty: 2 } },
-      { text: "🤍", outfit: "🤍", next: "s5", effects: { beauty: 2 } },
+      { text: "🍂", outfit: "🍂", next: "s5", effects: { stability: 1, beauty: 2 } },
+      { text: "🪼", outfit: "🪼", next: "s5", effects: { beauty: 3 } },
+      { text: "🪶", outfit: "🪶", next: "s5", effects: { stability: 1, beauty: 2 } },
+      { text: "♠️", outfit: "♠️", next: "s5", effects: { luck: 1, beauty: 2 } },
+      { text: "🤍", outfit: "🤍", next: "s5", effects: { luck: 1, beauty: 2 } },
     ]
   },
  s5: {
     stage: "情感浓度升高", title: "感受芭乐",
     text: "那些前奏响起的时候",
     choices: [
-      { text: "有位佳人，听像一首歌", next: "s6", effects: { mood: 2, memories: ["Part4：真情怎能忘记"] } },
-      { text: "你会赶在日暮之前回到我身边", next: "s6", effects: { mood: 2, memories: ["Part4：有一生相处，我们还有时间"] } },
-      { text: "我在夜里跳舞", next: "s6", effects: { mood: 2, memories: ["Part4：只要你与我共舞"] } },
-      { text: "用心交换阵痛一场", next: "s6", effects: { mood: 2, memories: ["Part4：别遮住善意的光"] } },
-      { text: "我们拍过的一张张照片", next: "s6", effects: { mood: 2, memories: ["Part4：我也不舍删那些照片"] } },
+      { text: "有位佳人，听像一首歌", next: "s6", effects: { mood: 4, memories: ["Part4：真情怎能忘记"] } },
+      { text: "你会赶在日暮之前回到我身边", next: "s6", effects: { stability: 2, mood: 2, memories: ["Part4：有一生相处，我们还有时间"] } },
+      { text: "我在夜里跳舞", next: "s6", effects: { stability: 2, mood: 2, memories: ["Part4：只要你与我共舞"] } },
+      { text: "用心交换阵痛一场", next: "s6", effects: { mood: 4, memories: ["Part4：别遮住善意的光"] } },
+      { text: "我们拍过的一张张照片", next: "s6", effects: { mood: 4, memories: ["Part4：我也不舍删那些照片"] } },
     ]
   },
  s6: {
@@ -507,10 +604,10 @@ s1: {
     stage: "安可", title: "单依纯，加班！",
     text: "让我们一起唱——",
     choices: [
-      { text: "如果离别是为了再见一面", next: "s8", effects: { mood: 2, memories: ["Encore：路过你的风"] } },
-      { text: "追逐着幻觉，追逐着希望", next: "s8", effects: { mood: 2, memories: ["Encore：眼睛是万花筒"] } },
-      { text: "只要你回头，我们一直在", next: "s8", effects: { mood: 2, memories: ["Encore：尾奏，回到初遇那天"] } },
-      { text: "初见你的小山坡", next: "s8", effects: { mood: 2, memories: ["Encore：最美丽的诗歌"] } },
+      { text: "如果离别是为了再见一面", next: "s8", effects: { stability: 2, mood: 2, memories: ["Encore：路过你的风"] } },
+      { text: "追逐着幻觉，追逐着希望", next: "s8", effects: { luck: 2, mood: 2, memories: ["Encore：眼睛是万花筒"] } },
+      { text: "只要你回头，我们一直在", next: "s8", effects: { luck:2, mood: 2, memories: ["Encore：尾奏，回到初遇那天"] } },
+      { text: "初见你的小山坡", next: "s8", effects: { mood: 4, memories: ["Encore：最美丽的诗歌"] } },
     ]
   },
 s8: {
@@ -784,53 +881,43 @@ function renderEnd() {
 
   // ---- 三项独立评分展示 ----
   const scoreCardsHtml = `
-    <div style="display:flex;gap:8px;margin:12px 0;">
-      <div style="flex:1;background:#2a2a4a;border-radius:12px;padding:12px 8px;text-align:center;border-top:3px solid #f0c040;">
-        <div style="font-size:12px;color:#aaa;margin-bottom:4px;">🍀 运气</div>
-        <div style="font-size:24px;font-weight:700;color:#fff;">${luckScore}</div>
-        <div style="font-size:11px;color:#888;margin-top:4px;line-height:1.4;">${luckComment}</div>
-      </div>
-      <div style="flex:1;background:#2a2a4a;border-radius:12px;padding:12px 8px;text-align:center;border-top:3px solid #f080a0;">
-        <div style="font-size:12px;color:#aaa;margin-bottom:4px;">✨ 美貌</div>
-        <div style="font-size:24px;font-weight:700;color:#fff;">${beautyScore}</div>
-        <div style="font-size:11px;color:#888;margin-top:4px;line-height:1.4;">${beautyComment}</div>
-      </div>
-      <div style="flex:1;background:#2a2a4a;border-radius:12px;padding:12px 8px;text-align:center;border-top:3px solid #60c0e0;">
-        <div style="font-size:12px;color:#aaa;margin-bottom:4px;">🧘 稳定</div>
-        <div style="font-size:24px;font-weight:700;color:#fff;">${stabilityScore}</div>
-        <div style="font-size:11px;color:#888;margin-top:4px;line-height:1.4;">${stabilityComment}</div>
-      </div>
-    </div>
-  `;
+  <div class="ticket-stats">
+    <span>🍀 运气 ${luckScore}</span>
+    <span>✨ 美貌 ${beautyScore}</span>
+    <span>🧘 稳定 ${stabilityScore}</span>
+  </div>
+`;
 
   document.getElementById("app").innerHTML = `
   <div id="ticket-card">
     <div class="ticket-heading">蛋岛纪念册 · 2026</div>
     <div class="ticket-title">观演纪念票根</div>
 
-    <div class="rank-title">${rankTag}</div>
+    <div class="personality-label">你的蛋岛人格是：</div>
+
+    <img class="personality-image"
+         src="./personality-default.png"
+         alt="蛋岛人格形象">
+
+    <div class="personality-title rank-title">${rankTag}</div>
+    <div class="personality-epilogue">${epilogue}</div>
 
     ${scoreCardsHtml}
 
-    <div class="ticket-epilogue">
-      ${epilogue}
-    </div>
-
     ${concertCountHtml}
 
-    <div class="text">
-      ${state.memories.map(m => "✦ " + m).join("<br>")}
-    </div>
+    <section class="memory-ticket" id="memory-ticket">
+      <div class="memory-heading">蛋岛记忆 · 演出碎片</div>
+      <div class="memory-copy" id="memory-copy"></div>
+    </section>
   </div>
 
-  <button class="save-ticket" id="save-ticket-btn">
-    保存我的纪念票根图片
-  </button>
-
-  <button class="choice" onclick="restart()">
-    重新体验一次
-  </button>
+  <button class="choice" id="save-ticket-btn">保存纪念票根图片</button>
+  <button class="choice" onclick="restart()">重新体验一次</button>
 `;
+
+const memoryText = state.memories.map(m => "✦ " + m).join("\n");
+animateMemoryTicket(memoryText);
 
 document.getElementById("save-ticket-btn").addEventListener("click", saveTicketImage);
 }
@@ -865,6 +952,25 @@ async function saveTicketImage() {
     button.disabled = false;
     button.textContent = "保存我的纪念票根图片";
   }
+}
+
+function animateMemoryTicket(text) {
+  const ticket = document.getElementById("memory-ticket");
+  const copy = document.getElementById("memory-copy");
+
+  requestAnimationFrame(() => ticket.classList.add("ticket-enter"));
+
+  let i = 0;
+  const typeNext = () => {
+    if (i < text.length) {
+      copy.textContent += text[i++];
+      setTimeout(typeNext, 45);
+    } else {
+      copy.classList.add("done");
+    }
+  };
+
+  ticket.addEventListener("animationend", typeNext, { once: true });
 }
 
 function restart() {
