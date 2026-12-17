@@ -603,8 +603,6 @@ body {
 <div id="island-background" aria-hidden="true"></div>
 <div id="ambient-effects" aria-hidden="true"></div>
 
-<canvas id="fx"></canvas>
-
 <div id="egg-intro">
   <button id="intro-egg" type="button" aria-label="点击让蛋出生">🥚</button>
   <div id="egg-prompt">点击让🥚出生</div>
@@ -1264,8 +1262,6 @@ const stageEl = document.getElementById("stage"),
       textEl = document.getElementById("text"),
       choicesEl = document.getElementById("choices"),
       statsEl = document.getElementById("stats");
-
-startStarfield(document.getElementById("fx"));
 
 const ambientLayer = document.getElementById("ambient-effects");
 const ambientSymbols = ["✦", "✧", "♪", "♫"];
