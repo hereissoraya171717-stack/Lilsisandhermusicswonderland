@@ -857,12 +857,6 @@ const useCakeVideo = outfit === "🍰";
 cakeVideo.style.display = useCakeVideo ? "block" : "none";
 emojiDoll.style.display = useCakeVideo ? "none" : "flex";
 
-if (useCakeVideo) {
-  cakeVideo.currentTime = 0;
-  cakeVideo.play().catch(() => {});
-} else {
-  cakeVideo.pause();
-}
   const layer = document.getElementById("char-layer");
   document.getElementById("char-outfit").textContent = outfit;
   layer.style.display = "block";
