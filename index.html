@@ -475,6 +475,11 @@
   line-height: 1.6;
   text-align: left;
   overflow: visible;
+  text-shadow:
+     0 0 4px #fff,
+     0 0 10px rgba(255, 255, 255, .9),
+     0 0 18px rgba(255, 110, 199, .8);
+  filter: drop-shadow(0 0 6px #ff9de4);
 }
 
 /* 选项开头的蛋 emoji */
@@ -542,6 +547,12 @@
   class="doll-animation"
   src="./cake-song.webp"
   alt="小蛋糕旋转唱歌动画"
+>
+<img
+  id="leaf-image"
+  class="doll-animation"
+  src="./枯叶蝶.webp"
+  alt="枯叶蝶造型小人"
 >
 
   <div id="emoji-doll">
@@ -818,12 +829,17 @@ function render(id) {
 
 /* ===== 换装小人唱歌页：停留后自动进入下一环节 ===== */
 function enterCharacter(outfit, next) {
-const cakeVideo = document.getElementById("cake-video");
+const cakeImage = document.getElementById("cake-video");
+const leafImage = document.getElementById("leaf-image");
 const emojiDoll = document.getElementById("emoji-doll");
-const useCakeVideo = outfit === "🍰";
 
-cakeVideo.style.display = useCakeVideo ? "block" : "none";
-emojiDoll.style.display = useCakeVideo ? "none" : "flex";
+const useCakeImage = outfit === "🍰";
+const useLeafImage = outfit === "🍂";
+
+cakeImage.style.display = useCakeImage ? "block" : "none";
+leafImage.style.display = useLeafImage ? "block" : "none";
+emojiDoll.style.display =
+  (useCakeImage || useLeafImage) ? "none" : "flex";
 
   const layer = document.getElementById("char-layer");
   document.getElementById("char-outfit").textContent = outfit;
@@ -984,7 +1000,7 @@ if (state.cook > 3) {
   rankTag = "蛋岛社交达人";
 } else if (state.camera > 3) {
   rankTag = "神图有了";
-} else if (state.mood > 25) {
+} else if (state.mood > 24) {
   rankTag = "你是为体验而生的";
 } else if (
   state.mood > state.beauty &&
