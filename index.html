@@ -552,9 +552,10 @@ body {
 
 /* 最底层：黑底上的岛屿 GIF */
 #island-background {
+  filter: brightness(0.55) blur(1px);
   position: fixed;
   inset: 0;
-  z-index: -3;
+  z-index: -7;
   pointer-events: none;
   background-color: #000;
   background-image: url("./island.gif");
@@ -654,6 +655,13 @@ body {
   class="doll-animation"
   src="./toilet-brush.webp"
   alt="马桶刷造型小人"
+>
+
+<img
+  id="spade-image"
+  class="doll-animation"
+  src="./黑桃造型.webp"
+  alt="黑桃造型小人"
 >
 
   <div id="emoji-doll">
@@ -934,19 +942,24 @@ const cakeImage = document.getElementById("cake-video");
 const leafImage = document.getElementById("leaf-image");
 const towelImage = document.getElementById("pink-towel-image");
 const brushImage = document.getElementById("toilet-brush-image");
+const spadeImage = document.getElementById("spade-image");
 const emojiDoll = document.getElementById("emoji-doll");
 
 const useCakeImage = outfit === "🍰";
 const useLeafImage = outfit === "🍂";
 const useTowelImage = outfit === "🎀";
 const useBrushImage = outfit === "🪅";
+const useSpadeImage = outfit === "♠️";
 
 cakeImage.style.display = useCakeImage ? "block" : "none";
 leafImage.style.display = useLeafImage ? "block" : "none";
 towelImage.style.display = useTowelImage ? "block" : "none";
 brushImage.style.display = useBrushImage ? "block" : "none";
+spadeImage.style.display = useSpadeImage ? "block" : "none";
 
-const useImage = useCakeImage || useLeafImage || useTowelImage || useBrushImage;
+const useImage =
+  useCakeImage || useLeafImage || useTowelImage ||
+  useBrushImage || useSpadeImage;
 emojiDoll.style.display = useImage ? "none" : "flex";
 
   const layer = document.getElementById("char-layer");
@@ -1324,11 +1337,9 @@ if (saved && saved.node !== "end" &&
 const touchCursor = document.getElementById("touch-cursor");
 let lastTrailTime = 0;
 
-document.addEventListener("pointermove", event => {
-  if (event.pointerType !== "touch") return;
-
-  touchCursor.style.left = `${event.clientX}px`;
-  touchCursor.style.top = `${event.clientY}px`;
+function showMusicCursor(x, y) {
+  touchCursor.style.left = `${x}px`;
+  touchCursor.style.top = `${y}px`;
   touchCursor.style.opacity = "1";
 
   const now = Date.now();
@@ -1338,19 +1349,30 @@ document.addEventListener("pointermove", event => {
   const note = document.createElement("span");
   note.className = "touch-trail";
   note.textContent = "♪";
-  note.style.left = `${event.clientX}px`;
-  note.style.top = `${event.clientY}px`;
+  note.style.left = `${x}px`;
+  note.style.top = `${y}px`;
   document.body.appendChild(note);
+
   note.addEventListener("animationend", () => note.remove());
-});
+}
 
-document.addEventListener("pointerup", () => {
-  touchCursor.style.opacity = "0";
-});
+document.addEventListener("touchstart", event => {
+  const touch = event.touches[0];
+  if (touch) showMusicCursor(touch.clientX, touch.clientY);
+}, { passive: true });
 
-document.addEventListener("pointercancel", () => {
+document.addEventListener("touchmove", event => {
+  const touch = event.touches[0];
+  if (touch) showMusicCursor(touch.clientX, touch.clientY);
+}, { passive: true });
+
+document.addEventListener("touchend", () => {
   touchCursor.style.opacity = "0";
-});
+}, { passive: true });
+
+document.addEventListener("touchcancel", () => {
+  touchCursor.style.opacity = "0";
+}, { passive: true });
 
 </script>
 
