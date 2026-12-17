@@ -8,7 +8,7 @@
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body {
     font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-    background:#05050f; color:#f0f0f0;
+    background:#000; color:#f0f0f0;
     min-height:100vh; padding: env(safe-area-inset-top) 16px 40px;
   }
 
@@ -477,9 +477,9 @@
   overflow: visible;
   text-shadow:
      0 0 4px #fff,
-     0 0 10px rgba(255, 255, 255, .9),
-     0 0 18px rgba(255, 110, 199, .8);
-  filter: drop-shadow(0 0 6px #ff9de4);
+     0 0 10px rgba(255, 255, 255, .65),
+     0 0 18px rgba(255, 170, 225, .38);
+  filter: drop-shadow(0 0 3px rgba(255, 157, 228, .45));
 }
 
 /* 选项开头的蛋 emoji */
@@ -511,9 +511,98 @@
   background: transparent;
 }
 
+#touch-cursor {
+  position: fixed;
+  z-index: 9999;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  font-size: 28px;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 12px #ff7ad9);
+  transition: opacity .15s;
+}
+
+.touch-trail {
+  position: fixed;
+  z-index: 9998;
+  pointer-events: none;
+  font-size: 18px;
+  color: #fff;
+  animation: trail-fade .7s ease-out forwards;
+  text-shadow: 0 0 8px #ff7ad9;
+}
+
+@keyframes trail-fade {
+  from { opacity: .9; transform: translate(-50%, -50%) scale(1); }
+  to { opacity: 0; transform: translate(-50%, -85px) scale(.5); }
+}
+
+html,
+body {
+  min-height: 100%;
+  background: #000;
+}
+
+body {
+  position: relative;
+  isolation: isolate;
+}
+
+/* 最底层：黑底上的岛屿 GIF */
+#island-background {
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  pointer-events: none;
+  background-color: #000;
+  background-image: url("./island.gif");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+
+/* 动态光点与音符层 */
+#ambient-effects {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ambient-particle {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  color: var(--color);
+  font-size: var(--size);
+  opacity: 0;
+  animation: ambient-float var(--duration) ease-in-out var(--delay) infinite;
+  text-shadow: 0 0 5px currentColor, 0 0 12px currentColor;
+}
+
+@keyframes ambient-float {
+  0%   { transform: translate3d(0, 18px, 0) scale(.7); opacity: 0; }
+  20%  { opacity: .85; }
+  80%  { opacity: .65; }
+  100% { transform: translate3d(18px, -90px, 0) scale(1.15); opacity: 0; }
+}
+
+/* 让页面和按钮位于背景效果上方 */
+#app {
+  position: relative;
+  z-index: 1;
+}
+
 </style>
 </head>
 <body>
+
+<div id="island-background" aria-hidden="true"></div>
+<div id="ambient-effects" aria-hidden="true"></div>
+
 <canvas id="fx"></canvas>
 
 <div id="egg-intro">
@@ -553,6 +642,20 @@
   class="doll-animation"
   src="./枯叶蝶.webp"
   alt="枯叶蝶造型小人"
+>
+
+<img
+  id="pink-towel-image"
+  class="doll-animation"
+  src="./pink-towel.webp"
+  alt="粉浴巾造型小人"
+>
+
+<img
+  id="toilet-brush-image"
+  class="doll-animation"
+  src="./toilet-brush.webp"
+  alt="马桶刷造型小人"
 >
 
   <div id="emoji-doll">
@@ -831,15 +934,22 @@ function render(id) {
 function enterCharacter(outfit, next) {
 const cakeImage = document.getElementById("cake-video");
 const leafImage = document.getElementById("leaf-image");
+const towelImage = document.getElementById("pink-towel-image");
+const brushImage = document.getElementById("toilet-brush-image");
 const emojiDoll = document.getElementById("emoji-doll");
 
 const useCakeImage = outfit === "🍰";
 const useLeafImage = outfit === "🍂";
+const useTowelImage = outfit === "🎀";
+const useBrushImage = outfit === "🪅";
 
 cakeImage.style.display = useCakeImage ? "block" : "none";
 leafImage.style.display = useLeafImage ? "block" : "none";
-emojiDoll.style.display =
-  (useCakeImage || useLeafImage) ? "none" : "flex";
+towelImage.style.display = useTowelImage ? "block" : "none";
+brushImage.style.display = useBrushImage ? "block" : "none";
+
+const useImage = useCakeImage || useLeafImage || useTowelImage || useBrushImage;
+emojiDoll.style.display = useImage ? "none" : "flex";
 
   const layer = document.getElementById("char-layer");
   document.getElementById("char-outfit").textContent = outfit;
@@ -991,7 +1101,6 @@ function renderEnd() {
   // ---- 综合总评 ----
   const totalScore = luckScore + beautyScore + stabilityScore + state.mood;
 
-  let epilogue;
   let rankTag;
 
 if (state.cook > 3) {
@@ -1021,6 +1130,17 @@ if (state.cook > 3) {
 }
 
 const personalityImage = PERSONALITY_IMAGES[rankTag] || "";
+
+const epilogue = {
+  "蛋岛最好的厨子": "谢谢你的物料，眼睛是万花筒",
+  "蛋岛社交达人": "每一次相遇，都是最美的诗歌",
+  "神图有了": "我们拍过的一张张照片~",
+  "你是为体验而生的": "我情愿，才敢于",
+  "蛋岛时尚icon": "我管不住我不盛开",
+  "把缘分稳稳攥在手心": "人间唯有相伴最难得",
+  "命里有纯": "你付出爱她的时候",
+  "蛋岛漫游者": "蛋岛就在这里，等你下次再来。"
+}[rankTag] || "还好有音乐，还好有蛋岛。";
 
   // ---- 场次显示 ----
   let concertCountHtml = "";
@@ -1147,6 +1267,27 @@ const stageEl = document.getElementById("stage"),
 
 startStarfield(document.getElementById("fx"));
 
+const ambientLayer = document.getElementById("ambient-effects");
+const ambientSymbols = ["✦", "✧", "♪", "♫"];
+
+for (let i = 0; i < 22; i++) {
+  const particle = document.createElement("span");
+  particle.className = "ambient-particle";
+  particle.textContent = ambientSymbols[i % ambientSymbols.length];
+
+  particle.style.setProperty("--x", `${Math.random() * 100}%`);
+  particle.style.setProperty("--y", `${35 + Math.random() * 65}%`);
+  particle.style.setProperty("--size", `${10 + Math.random() * 17}px`);
+  particle.style.setProperty("--duration", `${4 + Math.random() * 6}s`);
+  particle.style.setProperty("--delay", `${Math.random() * 8}s`);
+  particle.style.setProperty(
+    "--color",
+    i % 2 ? "#ffe9a6" : "#ffd9fa"
+  );
+
+  ambientLayer.appendChild(particle);
+}
+
 const bgm = document.getElementById("bgm");
 
 bgm.volume = 0.4;
@@ -1184,6 +1325,40 @@ if (saved && saved.node !== "end" &&
   render(state.node);
 }
 
+const touchCursor = document.getElementById("touch-cursor");
+let lastTrailTime = 0;
+
+document.addEventListener("pointermove", event => {
+  if (event.pointerType !== "touch") return;
+
+  touchCursor.style.left = `${event.clientX}px`;
+  touchCursor.style.top = `${event.clientY}px`;
+  touchCursor.style.opacity = "1";
+
+  const now = Date.now();
+  if (now - lastTrailTime < 70) return;
+  lastTrailTime = now;
+
+  const note = document.createElement("span");
+  note.className = "touch-trail";
+  note.textContent = "♪";
+  note.style.left = `${event.clientX}px`;
+  note.style.top = `${event.clientY}px`;
+  document.body.appendChild(note);
+  note.addEventListener("animationend", () => note.remove());
+});
+
+document.addEventListener("pointerup", () => {
+  touchCursor.style.opacity = "0";
+});
+
+document.addEventListener("pointercancel", () => {
+  touchCursor.style.opacity = "0";
+});
+
 </script>
+
+<div id="touch-cursor" aria-hidden="true">🎵</div>
+
 </body>
 </html>
