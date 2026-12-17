@@ -515,6 +515,7 @@
   <button id="intro-egg" type="button" aria-label="点击让蛋出生">🥚</button>
   <div id="egg-prompt">点击让🥚出生</div>
 </div>
+<audio id="bgm" src="./光波.mp3" loop preload="auto"></audio>
 
 <div id="opening-screen" style="display:none">  <video id="opening-video" autoplay muted playsinline preload="auto">
     <source src="./opening.mp4" type="video/mp4">
@@ -930,6 +931,16 @@ function renderStats() {
   statsEl.textContent = `运气 ${state.luck} · 社交 ${state.social} · 神图 ${state.camera} · 厨神 ${state.cook} · 稳定 ${state.stability} · 美貌 ${state.beauty} · 感动 ${state.mood} · 碎片 ${state.memories.length}`;
 }
 
+const PERSONALITY_IMAGES = {
+  "蛋岛最好的厨子": "./蛋岛最好的厨子.png",
+  "蛋岛社交达人": "./蛋岛社交达人.png",
+  "神图有了": "./神图有了.png",
+  "你是为体验而生的": "./你是为体验而生的.png",
+  "命里有纯": "./命里有纯.png",
+  "蛋岛时尚icon": "./蛋岛时尚icon.png",
+  "把缘分稳稳攥在手心": "./把缘分稳稳攥在手心.png"
+};
+
 /* ===== 结局 + 纪念册 ===== */
 function renderEnd() {
   // ---- 三项独立计分 ----
@@ -973,7 +984,7 @@ if (state.cook > 3) {
   rankTag = "蛋岛社交达人";
 } else if (state.camera > 3) {
   rankTag = "神图有了";
-} else if (state.mood > 24) {
+} else if (state.mood > 25) {
   rankTag = "你是为体验而生的";
 } else if (
   state.mood > state.beauty &&
@@ -992,6 +1003,8 @@ if (state.cook > 3) {
 } else {
   rankTag = "蛋岛漫游者";
 }
+
+const personalityImage = PERSONALITY_IMAGES[rankTag] || "";
 
   // ---- 场次显示 ----
   let concertCountHtml = "";
@@ -1020,9 +1033,9 @@ if (state.cook > 3) {
 
     <div class="personality-label">你的蛋岛人格是：</div>
 
-    <img class="personality-image"
-         src="./personality-default.png"
-         alt="蛋岛人格形象">
+${personalityImage
+  ? `<img class="personality-image" src="${personalityImage}" alt="${rankTag}">`
+  : ""}
 
     <div class="personality-title rank-title">${rankTag}</div>
     <div class="personality-epilogue">${epilogue}</div>
@@ -1117,6 +1130,16 @@ const stageEl = document.getElementById("stage"),
       statsEl = document.getElementById("stats");
 
 startStarfield(document.getElementById("fx"));
+
+const bgm = document.getElementById("bgm");
+
+bgm.volume = 0.4;
+bgm.play().catch(() => {
+  // 浏览器拦截自动播放时，等玩家第一次点击页面再播放
+  document.addEventListener("pointerdown", () => {
+    bgm.play().catch(error => console.warn("BGM 播放失败：", error));
+  }, { once: true });
+});
 
 const eggIntro = document.getElementById("egg-intro");
 
