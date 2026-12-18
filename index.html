@@ -338,21 +338,15 @@
   font-display: swap;
 }
 
-@font-face {
-  font-family: "CEFCJKMono";
-  src: url("./cef-cjk-mono.ttf") format("truetype");
-  font-display: swap;
-}
-
 /* NODES 中每条剧情 text 使用 PF 频凡胡涂体 */
 #text {
   font-family: "PFHuTu", sans-serif;
 }
 
-/* 票根区域使用 CEFFonts */
+/* 整张纪念票根使用 PF 胡涂体 */
 #ticket-card,
 #ticket-card * {
-  font-family: "CEFCJKMono", sans-serif;
+  font-family: "PFHuTu", sans-serif;
 }
 
 /* 结局票根页面 */
@@ -597,9 +591,57 @@ body {
   z-index: 1;
 }
 
+/* l1、l2 换装选项：半透明黑底与柔和白色光边 */
+#choices > button.emoji-choice {
+  background: rgba(0, 0, 0, .48);
+  border: 1px solid rgba(255, 255, 255, .55);
+  border-radius: 14px;
+  box-shadow:
+    0 0 4px rgba(255, 255, 255, .28),
+    inset 0 0 5px rgba(255, 255, 255, .08);
+}
+
+/* 保持轻微的白色文字光晕 */
+#choices > button.emoji-choice {
+  text-shadow:
+    0 0 2px rgba(255, 255, 255, .65),
+    0 0 5px rgba(255, 170, 225, .38);
+}
+
+/* “你参与了___场蛋岛”填写区域：半透明黑底与柔和白边 */
+.fill-section {
+  background: rgba(15, 12, 28, .58);
+  border: 1px solid rgba(255, 255, 255, .48);
+  box-shadow:
+    0 0 4px rgba(255, 255, 255, .22),
+    inset 0 0 6px rgba(255, 255, 255, .06);
+}
+
+/* 输入框也保持半透明 */
+.fill-input {
+  background: rgba(0, 0, 0, .35);
+}
+
+/* “生成我的蛋岛回忆”：淡紫色半透明边框 */
+.fill-confirm {
+  background: rgba(190, 150, 255, .2);
+  border: 1px solid rgba(215, 190, 255, .72);
+  color: #fff;
+  box-shadow: 0 0 5px rgba(205, 170, 255, .28);
+}
+
+/* 最终票根里的“你参与了 X 场蛋岛”场次框 */
+.concert-count-display {
+  background: rgba(35, 27, 62, .52);
+  border: 1px solid rgba(255, 255, 255, .45);
+  border-left: 3px solid rgba(185, 160, 255, .8);
+  box-shadow: 0 0 4px rgba(255, 255, 255, .2);
+}
+
 </style>
 </head>
 <body>
+<div id="touch-cursor" aria-hidden="true">🎵</div>
 
 <div id="island-background" aria-hidden="true"></div>
 <div id="ambient-effects" aria-hidden="true"></div>
@@ -662,6 +704,27 @@ body {
   class="doll-animation"
   src="./黑桃造型.webp"
   alt="黑桃造型小人"
+>
+
+<img
+  id="feather-green-image"
+  class="doll-animation"
+  src="./feather-green.webp"
+  alt="黄绿羽毛纱裙造型"
+>
+
+<img
+  id="feather-white-image"
+  class="doll-animation"
+  src="./feather-white.webp"
+  alt="白发花瓣纱裙造型"
+>
+
+<img
+  id="jelly-purple-image"
+  class="doll-animation"
+  src="./jelly-purple.png"
+  alt="白纱裙紫羽毛造型"
 >
 
   <div id="emoji-doll">
@@ -943,6 +1006,9 @@ const leafImage = document.getElementById("leaf-image");
 const towelImage = document.getElementById("pink-towel-image");
 const brushImage = document.getElementById("toilet-brush-image");
 const spadeImage = document.getElementById("spade-image");
+const featherGreenImage = document.getElementById("feather-green-image");
+const featherWhiteImage = document.getElementById("feather-white-image");
+const jellyPurpleImage = document.getElementById("jelly-purple-image");
 const emojiDoll = document.getElementById("emoji-doll");
 
 const useCakeImage = outfit === "🍰";
@@ -950,16 +1016,28 @@ const useLeafImage = outfit === "🍂";
 const useTowelImage = outfit === "🎀";
 const useBrushImage = outfit === "🪅";
 const useSpadeImage = outfit === "♠️";
+const useFeatherGreenImage = outfit === "🪶";
+const useFeatherWhiteImage = outfit === "🤍";
+const useJellyPurpleImage = outfit === "🪼";
 
 cakeImage.style.display = useCakeImage ? "block" : "none";
 leafImage.style.display = useLeafImage ? "block" : "none";
 towelImage.style.display = useTowelImage ? "block" : "none";
 brushImage.style.display = useBrushImage ? "block" : "none";
 spadeImage.style.display = useSpadeImage ? "block" : "none";
+featherGreenImage.style.display = useFeatherGreenImage ? "block" : "none";
+featherWhiteImage.style.display = useFeatherWhiteImage ? "block" : "none";
+jellyPurpleImage.style.display = useJellyPurpleImage ? "block" : "none";
 
 const useImage =
-  useCakeImage || useLeafImage || useTowelImage ||
-  useBrushImage || useSpadeImage;
+  useCakeImage ||
+  useLeafImage ||
+  useTowelImage ||
+  useBrushImage ||
+  useSpadeImage ||
+  useFeatherGreenImage ||
+  useFeatherWhiteImage ||
+  useJellyPurpleImage;
 emojiDoll.style.display = useImage ? "none" : "flex";
 
   const layer = document.getElementById("char-layer");
@@ -1026,7 +1104,7 @@ function renderFillSection() {
       <input type="number" class="fill-input" id="concertCountInput" placeholder="输入场次数" min="0" max="999" value="${state.concertCount !== null ? state.concertCount : ''}">
       <span class="fill-unit">场</span>
     </div>
-    <div class="fill-note">填写后点击下方按钮，生成你的专属纪念票根。</div>
+    <div class="fill-note">填写后点击下方按钮，生成你的蛋岛人格票根。</div>
     <button class="fill-confirm" id="fillConfirmBtn">生成我的蛋岛回忆</button>
   `;
   choicesEl.appendChild(fillDiv);
@@ -1120,7 +1198,7 @@ if (state.cook > 3) {
   rankTag = "蛋岛社交达人";
 } else if (state.camera > 3) {
   rankTag = "神图有了";
-} else if (state.mood > 24) {
+} else if (state.mood > 21) {
   rankTag = "你是为体验而生的";
 } else if (
   state.mood > state.beauty &&
@@ -1376,7 +1454,6 @@ document.addEventListener("touchcancel", () => {
 
 </script>
 
-<div id="touch-cursor" aria-hidden="true">🎵</div>
-
 </body>
+
 </html>
